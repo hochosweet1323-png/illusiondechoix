@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pipeline — Запуск товара</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f0d;
+  --surface: #1a1a17;
+  --surface2: #222220;
+  --border: #2e2e2a;
+  --border2: #3d3d38;
+  --text: #e8e6de;
+  --muted: #7a7870;
+  --accent: #c8f06e;
+  --accent2: #f0c06e;
+  --accent3: #6ec8f0;
+  --accent4: #f06e9e;
+  --accent5: #b06ef0;
+  --mono: 'DM Mono', monospace;
+  --serif: 'Fraunces', serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* HEADER */
+.header {
+  padding: 24px 32px 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.logo {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 22px;
+  color: var(--accent);
+  letter-spacing: -.02em;
+}
+.logo span { font-style: italic; font-weight: 300; color: var(--muted); }
+.header-meta { font-size: 11px; color: var(--muted); text-align: right; line-height: 1.8; }
+
+/* LAYOUT */
+.layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 0;
+  flex: 1;
+  margin: 20px 32px 32px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* SIDEBAR */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+.sidebar-top {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-label {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  margin-bottom: 10px;
+}
+.add-row {
+  display: flex;
+  gap: 6px;
+}
+.prod-input {
+  flex: 1;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 7px 10px;
+  outline: none;
+  transition: border-color .2s;
+}
+.prod-input:focus { border-color: var(--accent); }
+.prod-input::placeholder { color: var(--muted); }
+.add-btn {
+  background: var(--accent);
+  color: var(--bg);
+  border: none;
+  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono);
+  font-weight: 500;
+  transition: opacity .15s;
+  flex-shrink: 0;
+}
+.add-btn:hover { opacity: .85; }
+.prod-list { flex: 1; overflow-y: auto; }
+.prod-item {
+  padding: 11px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background .15s;
+}
+.prod-item:hover { background: var(--surface2); }
+.prod-item.active {
+  background: var(--bg);
+  border-left: 2px solid var(--accent);
+}
+.prod-dot {
+  width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+  background: var(--border2);
+}
+.prod-item.active .prod-dot { background: var(--accent); }
+.prod-name {
+  flex: 1; font-size: 12px; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; color: var(--text);
+}
+.prod-prog {
+  font-size: 10px; color: var(--muted); flex-shrink: 0;
+}
+.prod-item.active .prod-prog { color: var(--accent); }
+.del-btn {
+  background: none; border: none; color: var(--muted); cursor: pointer;
+  font-size: 14px; padding: 0 2px; flex-shrink: 0; line-height: 1;
+  transition: color .15s;
+}
+.del-btn:hover { color: var(--accent4); }
+
+/* MAIN */
+.main { background: var(--bg); display: flex; flex-direction: column; overflow: hidden; }
+
+.main-hdr {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.main-title {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-style: italic;
+  font-size: 20px;
+  color: var(--text);
+  flex: 1;
+}
+.prog-wrap { display: flex; align-items: center; gap: 10px; }
+.prog-bar-bg {
+  width: 120px; height: 3px; background: var(--border2); border-radius: 2px;
+}
+.prog-bar-fill {
+  height: 3px; border-radius: 2px; background: var(--accent);
+  transition: width .4s ease;
+}
+.prog-num { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+.stages { flex: 1; overflow-y: auto; }
+
+/* STAGE */
+.stage { border-bottom: 1px solid var(--border); }
+.stage-hdr {
+  padding: 13px 24px;
+  display: flex; align-items: center; gap: 10px;
+  cursor: pointer;
+  transition: background .15s;
+}
+.stage-hdr:hover { background: var(--surface); }
+.stage-idx {
+  width: 28px; height: 28px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 500; flex-shrink: 0;
+}
+.stage-name { font-size: 13px; font-weight: 500; flex: 1; color: var(--text); }
+.stage-who {
+  font-size: 10px; color: var(--muted);
+  padding: 3px 8px; border: 1px solid var(--border2); border-radius: 20px;
+  flex-shrink: 0;
+}
+.stage-count { font-size: 11px; flex-shrink: 0; }
+.chevron {
+  font-size: 11px; color: var(--muted); flex-shrink: 0;
+  transition: transform .25s; display: inline-block;
+}
+.chevron.open { transform: rotate(180deg); }
+
+.stage-body { display: none; padding: 0 24px 16px; }
+.stage-body.open { display: block; }
+
+.gate-flag {
+  margin: 10px 0 12px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  display: flex; align-items: center; gap: 7px;
+  border-left: 3px solid;
+}
+
+.checks { display: flex; flex-direction: column; gap: 2px; }
+.check-row {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.check-row:last-child { border-bottom: none; }
+.chk {
+  width: 15px; height: 15px; border-radius: 3px;
+  border: 1px solid var(--border2); background: var(--surface);
+  cursor: pointer; flex-shrink: 0; margin-top: 1px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s, border-color .15s;
+}
+.chk.checked { border-color: var(--accent); background: var(--accent); }
+.chk.checked::after { content: '✓'; font-size: 9px; color: var(--bg); font-weight: 700; }
+.check-content { flex: 1; }
+.check-txt {
+  font-size: 12px; color: var(--text); line-height: 1.4;
+  transition: opacity .2s;
+}
+.check-txt.done { opacity: .35; text-decoration: line-through; }
+.check-sub { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+.doc-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 10px; padding: 2px 7px; border-radius: 4px;
+  margin-top: 4px;
+  background: rgba(200,240,110,.1); color: var(--accent);
+  border: 1px solid rgba(200,240,110,.2);
+}
+
+/* EMPTY */
+.empty {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; height: 100%;
+  color: var(--muted); gap: 10px; padding: 40px;
+  text-align: center;
+}
+.empty-icon { font-size: 36px; opacity: .2; }
+.empty-txt { font-size: 13px; line-height: 1.6; }
+
+/* LEGEND */
+.legend {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  padding: 10px 24px;
+  border-top: 1px solid var(--border);
+  font-size: 10px; color: var(--muted);
+}
+.leg-item { display: flex; align-items: center; gap: 5px; }
+.leg-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">pipeline<span>.tagir</span></div>
+  <div class="header-meta">
+    Воронка запуска товара<br>
+    Маркетплейс / Женская одежда
+  </div>
+</div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-label">Товары в работе</div>
+      <div class="add-row">
+        <input class="prod-input" id="pinput" placeholder="Название товара..." />
+        <button class="add-btn" onclick="addProd()" title="Добавить">+</button>
+      </div>
+    </div>
+    <div class="prod-list" id="plist"></div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="main-hdr" id="main-hdr" style="display:none">
+      <div class="main-title" id="main-title"></div>
+      <div class="prog-wrap">
+        <div class="prog-bar-bg"><div class="prog-bar-fill" id="prog-fill" style="width:0%"></div></div>
+        <div class="prog-num" id="prog-num">0 / 0</div>
+      </div>
+    </div>
+    <div class="stages" id="stages"></div>
+    <div class="legend" id="leg">
+      <span class="leg-item"><span class="leg-dot" style="background:#c8f06e"></span>Аналитик (Софья)</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#f06e9e"></span>Дизайнер (Юля)</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#f0c06e"></span>Тагир</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#6ec8f0"></span>Елизавета</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#b06ef0"></span>🚩 Точка проверки</span>
+    </div>
+    <div class="empty" id="empty-state">
+      <div class="empty-icon">◈</div>
+      <div class="empty-txt">Добавьте товар слева<br>чтобы начать работу</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STAGES = [
+  {
+    id:'s1', name:'Поиск категории', who:'Аналитик', color:'#c8f06e',
+    gate: null,
+    checks:[
+      {id:'1a', txt:'Собраны общие направления которые хотим рассмотреть', sub:'Мозговой штурм команды — список категорий-кандидатов', doc:null},
+      {id:'1b', txt:'Проведён анализ всех интересных категорий', sub:'Параметры: сезон · средний чек · габариты · % выкупа · варианты отстройки · простота пр-ва', doc:'Таблица категорий'},
+      {id:'1c', txt:'Категории ранжированы: ряд 1 / 2 / 3', sub:'Ряд 1 = наиболее подходящие по совокупности параметров', doc:null},
+      {id:'1d', txt:'Выбрана финальная категория с письменным обоснованием', sub:'Почему подходит: сезон ✓ чек ✓ габариты ✓ % выкупа ✓ отстройка ✓', doc:null},
+    ],
+    gateAfter: {txt:'🚩 Точка 1 — решение команды: берём категорию в работу или нет', color:'#c8f06e'}
+  },
+  {
+    id:'s2', name:'Исследование фасонов', who:'Аналитик', color:'#c8f06e',
+    checks:[
+      {id:'2a', txt:'Определены фасоны которые работают в нише', sub:'Топ-фасоны по объёму продаж в категории', doc:'Аналитика фасонов'},
+      {id:'2b', txt:'Средний чек по каждому фасону', sub:'Диапазон цен · медиана · топ-цена конкурентов', doc:null},
+      {id:'2c', txt:'Сезонность каждого фасона', sub:'Пик продаж · начало · конец сезона', doc:null},
+      {id:'2d', txt:'Размерная горка и средний чек по размерам', sub:'Какие размеры продаются лучше в нише', doc:null},
+    ],
+    gateAfter: {txt:'🚩 Точка 2 — выбор финального фасона командой', color:'#c8f06e'}
+  },
+  {
+    id:'s3', name:'Первичная юнит-экономика', who:'Аналитик', color:'#c8f06e',
+    checks:[
+      {id:'3a', txt:'Рассчитана таргетная закупочная цена', sub:'От этой цены отталкиваемся при переговорах с производством', doc:'Юнитка первичная'},
+      {id:'3b', txt:'Зафиксирована целевая цена продажи', sub:'На основе медианного чека в категории', doc:null},
+      {id:'3c', txt:'Предварительная маржа в допустимом диапазоне', sub:'Проверка: не уходим в минус при отклонении себеса +15%', doc:null},
+    ]
+  },
+  {
+    id:'s4', name:'Анализ конкурентов', who:'Аналитик', color:'#c8f06e',
+    checks:[
+      {id:'4a', txt:'Сформирована группа конкурентов (диагональное сканирование)', sub:'Топ по данному фасону в категории — минимум 10 карточек', doc:'Таблица конкурентов'},
+      {id:'4b', txt:'Анализ отзывов конкурентов', sub:'Что хвалят / что ругают — выписать конкретные формулировки', doc:null},
+      {id:'4c', txt:'Анализ инфографики конкурентов', sub:'Подача · акценты · слабые места в оформлении', doc:null},
+      {id:'4d', txt:'Стратегия обыгрывания сформулирована письменно', sub:'Конкретные слабые места конкурентов которые мы закрываем', doc:'Стратегия отстройки'},
+    ]
+  },
+  {
+    id:'s5', name:'Задача Юле — отстройка', who:'Дизайнер (Юля)', color:'#f06e9e',
+    checks:[
+      {id:'5a', txt:'Юля получила аналитику и стратегию обыгрывания', sub:'Передана таблица конкурентов + документ со стратегией', doc:null},
+      {id:'5b', txt:'Юля разработала варианты трендовой отстройки', sub:'Минимум 2–3 варианта с описанием и референсами', doc:'Варианты отстройки'},
+    ],
+    gateAfter: {txt:'🚩 Точка 3 — команда выбирает финальный вариант отстройки', color:'#f06e9e'}
+  },
+  {
+    id:'s6', name:'Повторный анализ с отстройкой', who:'Аналитик', color:'#c8f06e',
+    checks:[
+      {id:'6a', txt:'Обновлена группа конкурентов под выбранную отстройку', sub:'Кто является прямым конкурентом с похожей отстройкой', doc:'Обновл. группа конкурентов'},
+      {id:'6b', txt:'Определена окончательная средняя цена продажи', sub:'С учётом позиционирования нашей отстройки относительно конкурентов', doc:null},
+      {id:'6c', txt:'Заключение: делаем эту отстройку или нет', sub:'Аргументы: есть ли незанятая ниша · не перегрет ли рынок · есть ли спрос', doc:'Заключение аналитика'},
+    ],
+    gateAfter: {txt:'🚩 Точка 4 — решение: идём в производство или пересматриваем', color:'#c8f06e'}
+  },
+  {
+    id:'s7', name:'Запросы на производство', who:'Тагир', color:'#f0c06e',
+    checks:[
+      {id:'7a', txt:'Отправлены запросы на фабрики с ТЗ на изделие', sub:'Описание · ткань · фурнитура · объём · желаемые сроки', doc:'ТЗ для фабрик'},
+      {id:'7b', txt:'Получены ответы минимум от 3 производств', sub:'Цена пошива · сроки изготовления · минимальный тираж', doc:null},
+      {id:'7c', txt:'Сформирована сравнительная таблица фабрик', sub:'Цена / срок / качество / минималка / гибкость', doc:'Таблица фабрик'},
+      {id:'7d', txt:'Выбрано производство, решение зафиксировано', sub:'Письменное подтверждение выбора с обоснованием', doc:null},
+    ]
+  },
+  {
+    id:'s8', name:'Финальная юнит-экономика', who:'Елизавета', color:'#6ec8f0',
+    checks:[
+      {id:'8a', txt:'Юнитка пересчитана с реальной ценой пошива', sub:'Себестоимость = ткань + пошив + фурнитура + доставка + комиссия МП + реклама', doc:'Юнитка финальная'},
+      {id:'8b', txt:'Финальная маржа устраивает', sub:'Целевой % маржи согласован с Тагиром заранее', doc:null},
+      {id:'8c', txt:'Юнитка утверждена Тагиром', sub:'Подтверждение зафиксировано в таблице товаров', doc:null},
+    ],
+    gateAfter: {txt:'🚩 Точка 5 — финальное решение: запускаем товар в пошив', color:'#6ec8f0'}
+  },
+  {
+    id:'s9', name:'План продаж и сроки', who:'Елизавета', color:'#6ec8f0',
+    checks:[
+      {id:'9a', txt:'Сформирован план продаж по неделям/месяцам', sub:'С учётом сезона · ожидаемого рейтинга карточки · рекламного бюджета', doc:'План продаж'},
+      {id:'9b', txt:'Определено количество единиц к пошиву', sub:'Размерная разбивка + цвета + общий тираж', doc:null},
+      {id:'9c', txt:'Проверены сроки: успеваем в пик сезона?', sub:'Дата поставки на МП vs пик сезона — должен быть буфер', doc:null},
+      {id:'9d', txt:'Зафиксированы цвета к запуску', sub:'Не более N цветов на старте (согласовано с Тагиром)', doc:null},
+      {id:'9e', txt:'Зафиксирована размерная сетка', sub:'Какие размеры и в каком количестве — вписано в заказ', doc:null},
+    ]
+  },
+  {
+    id:'s10', name:'Включение в годовой план', who:'Елизавета', color:'#6ec8f0',
+    checks:[
+      {id:'10a', txt:'Рассчитана чистая прибыль по товару за сезон', sub:'Выручка − все расходы − налоги − возвраты', doc:'Анализ чистой прибыли'},
+      {id:'10b', txt:'Товар включён в годовой план продаж', sub:'Строка в общей таблице товаров полностью заполнена', doc:'Годовой план'},
+      {id:'10c', txt:'Дата поставки зафиксирована в производственном календаре', sub:'Синхронизировано с производственным календарём Тагира', doc:'Произв. календарь'},
+    ]
+  },
+];
+
+let products = [], selected = null, states = {}, openStages = {};
+
+function uid(){ return Math.random().toString(36).slice(2,9); }
+
+document.getElementById('pinput').addEventListener('keydown', e => { if(e.key==='Enter') addProd(); });
+
+function addProd(){
+  const inp = document.getElementById('pinput');
+  const name = inp.value.trim();
+  if(!name) return;
+  const id = uid();
+  products.push({id, name});
+  states[id] = {};
+  openStages[id] = {'s1': true};
+  inp.value = '';
+  renderSidebar();
+  selectProd(id);
+}
+
+function delProd(id, e){
+  e.stopPropagation();
+  products = products.filter(p=>p.id!==id);
+  delete states[id]; delete openStages[id];
+  if(selected===id){ selected = products.length ? products[0].id : null; }
+  renderSidebar(); renderMain();
+}
+
+function selectProd(id){ selected = id; renderSidebar(); renderMain(); }
+
+function getProgress(pid){
+  let done=0, total=0;
+  STAGES.forEach(s=>s.checks.forEach(c=>{ total++; if(states[pid]&&states[pid][c.id]) done++; }));
+  return {done, total};
+}
+
+function renderSidebar(){
+  const list = document.getElementById('plist');
+  if(!products.length){ list.innerHTML='<div style="padding:14px 16px;font-size:11px;color:var(--muted)">Нет товаров</div>'; return; }
+  list.innerHTML = products.map(p=>{
+    const {done,total} = getProgress(p.id);
+    const pct = total ? Math.round(done/total*100) : 0;
+    return `<div class="prod-item${selected===p.id?' active':''}" onclick="selectProd('${p.id}')">
+      <div class="prod-dot"></div>
+      <div class="prod-name">${p.name}</div>
+      <div class="prod-prog">${pct}%</div>
+      <button class="del-btn" onclick="delProd('${p.id}',event)" title="Удалить">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function toggleCheck(pid, cid){
+  if(!states[pid]) states[pid]={};
+  states[pid][cid] = !states[pid][cid];
+  renderSidebar();
+  updateProg(pid);
+  // re-render just checks without full re-render
+  const el = document.getElementById('chk-'+cid);
+  const lbl = document.getElementById('lbl-'+cid);
+  if(el){ el.classList.toggle('checked', !!states[pid][cid]); }
+  if(lbl){ lbl.classList.toggle('done', !!states[pid][cid]); }
+}
+
+function toggleStage(sid){
+  if(!selected) return;
+  if(!openStages[selected]) openStages[selected]={};
+  openStages[selected][sid] = !openStages[selected][sid];
+  const body = document.getElementById('body-'+sid);
+  const chev = document.getElementById('chev-'+sid);
+  if(body) body.classList.toggle('open', !!openStages[selected][sid]);
+  if(chev) chev.classList.toggle('open', !!openStages[selected][sid]);
+}
+
+function updateProg(pid){
+  const {done,total} = getProgress(pid);
+  const pct = total ? Math.round(done/total*100) : 0;
+  const fill = document.getElementById('prog-fill');
+  const num = document.getElementById('prog-num');
+  if(fill) fill.style.width = pct+'%';
+  if(num) num.textContent = `${done} / ${total}`;
+}
+
+function renderMain(){
+  const hdr = document.getElementById('main-hdr');
+  const stages = document.getElementById('stages');
+  const empty = document.getElementById('empty-state');
+  const leg = document.getElementById('leg');
+  if(!selected){
+    hdr.style.display='none'; stages.innerHTML=''; empty.style.display='flex'; leg.style.display='none'; return;
+  }
+  const prod = products.find(p=>p.id===selected);
+  if(!prod){ return; }
+  hdr.style.display='flex'; empty.style.display='none'; leg.style.display='flex';
+  document.getElementById('main-title').textContent = prod.name;
+  updateProg(selected);
+
+  stages.innerHTML = STAGES.map((s,i)=>{
+    const isOpen = !!(openStages[selected]&&openStages[selected][s.id]);
+    const stageDone = s.checks.filter(c=>states[selected]&&states[selected][c.id]).length;
+    const stageTotal = s.checks.length;
+    const allDone = stageDone===stageTotal;
+
+    let gateHtml = '';
+    if(s.gateAfter){
+      gateHtml = `<div class="gate-flag" style="background:${s.gateAfter.color}18;color:${s.gateAfter.color};border-left-color:${s.gateAfter.color}">
+        <span style="font-size:11px;font-weight:500">${s.gateAfter.txt}</span>
+      </div>`;
+    }
+
+    const checksHtml = s.checks.map(c=>{
+      const checked = !!(states[selected]&&states[selected][c.id]);
+      const docBadge = c.doc ? `<div class="doc-badge">📎 ${c.doc}</div>` : '';
+      return `<div class="check-row">
+        <div class="chk${checked?' checked':''}" id="chk-${c.id}" onclick="toggleCheck('${selected}','${c.id}')"></div>
+        <div class="check-content">
+          <div class="check-txt${checked?' done':''}" id="lbl-${c.id}">${c.txt}</div>
+          <div class="check-sub">${c.sub}${docBadge}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    return `<div class="stage">
+      <div class="stage-hdr" onclick="toggleStage('${s.id}')">
+        <div class="stage-idx" style="background:${s.color}22;color:${s.color}">${String(i+1).padStart(2,'0')}</div>
+        <div class="stage-name">${s.name}</div>
+        <div class="stage-who" style="border-color:${s.color}44;color:${s.color}99">${s.who}</div>
+        <div class="stage-count" style="color:${allDone?s.color:'var(--muted)'}">${stageDone}/${stageTotal}</div>
+        <span class="chevron${isOpen?' open':''}" id="chev-${s.id}">▾</span>
+      </div>
+      <div class="stage-body${isOpen?' open':''}" id="body-${s.id}">
+        <div class="checks">${checksHtml}</div>
+        ${gateHtml}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+renderSidebar(); renderMain();
+</script>
+</body>
+</html>
